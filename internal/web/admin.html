@@ -3,6 +3,14 @@
 <head>{{template "head"}}<title>Akun pegawai · Berkas Kantor</title></head>
 <body>{{template "shellStart" .}}
 <div class="page-head"><h1>Akun pegawai</h1><p class="intro">Buat akun baru, reset kata sandi pegawai yang lupa, atau nonaktifkan akun pegawai yang sudah tidak bekerja.</p></div>
+{{if eq .Notice "baru"}}<section class="card welcome" aria-labelledby="welcome-title">
+  <h2 id="welcome-title">{{template "icon" "check"}}Berkas Kantor siap dipakai</h2>
+  <ol class="about-steps">
+    <li><strong>Buat akun pegawai</strong> di formulir di bawah. Kosongkan kata sandi agar pegawai memakai sandi awal <code>{{.DefaultPassword}}</code> dan wajib menggantinya saat login pertama.</li>
+    {{if .Cert}}<li><strong>Siapkan PC pegawai sekali saja:</strong> buka alamat Berkas di PC tersebut, lalu klik <em>Pasang sertifikat</em> di halaman login. Atau <a href="/sertifikat" download>unduh pemasang sertifikat</a> sekarang dan bagikan lewat flashdisk.</li>{{end}}
+    <li><strong>Biarkan jendela Berkas di PC ini tetap terbuka.</strong> Bila ditutup, PC lain tidak bisa mengakses.</li>
+  </ol>
+</section>{{end}}
 {{if .ResetID}}{{range .Employees}}{{if eq .ID $.ResetID}}<p class="success" role="status">{{template "icon" "check"}}<span>Kata sandi <strong>{{.Name}}</strong> ({{.Username}}) direset ke <code>{{$.DefaultPassword}}</code>. Pegawai wajib menggantinya saat login berikutnya.</span></p>{{end}}{{end}}{{end}}
 <div class="split">
   <section class="card" aria-labelledby="create">

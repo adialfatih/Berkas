@@ -8,6 +8,9 @@ import (
 // Quota is the storage each account may fill with its own files.
 const Quota int64 = 10 << 30
 
+// ErrStorageBusy means another Berkas process already serves this storage.
+var ErrStorageBusy = errors.New("penyimpanan sedang dipakai proses Berkas lain")
+
 var ErrQuota = errors.New("Kuota penyimpanan 10 GB Anda tidak cukup untuk file ini. Hapus file yang tidak diperlukan atau hubungi admin.")
 
 // UsedBytes is the total size of files the account owns.

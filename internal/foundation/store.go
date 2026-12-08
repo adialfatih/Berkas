@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	_ "modernc.org/sqlite"
@@ -58,7 +59,12 @@ func Open(root string) (*Store, error) {
 			return nil, err
 		}
 	}
-	uri := url.URL{Scheme: "file", Path: filepath.Join(data, "filesharing.db")}
+	// SQLite URIs use forward slashes; a Windows path C:\x becomes file:///C:/x.
+	dbPath := filepath.ToSlash(filepath.Join(data, "filesharing.db"))
+	if !strings.HasPrefix(dbPath, "/") {
+		dbPath = "/" + dbPath
+	}
+	uri := url.URL{Scheme: "file", Path: dbPath}
 	query := url.Values{"_pragma": {"busy_timeout(5000)", "foreign_keys(ON)"}, "_txlock": {"immediate"}}
 	uri.RawQuery = query.Encode()
 	db, err := sql.Open("sqlite", uri.String())

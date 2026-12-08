@@ -18,6 +18,7 @@
     </div>
     <button class="primary wide">{{template "icon" "lock"}}<span>Masuk</span></button>
   </form>
+  {{if .Cert}}<a class="cert-link" href="/sertifikat" download title="Jalankan sekali di setiap PC agar browser tidak lagi memberi peringatan keamanan">{{template "icon" "lock"}}<span>PC baru? <strong>Pasang sertifikat</strong> agar peringatan keamanan hilang</span></a>{{end}}
 </main>
 <a class="help-fab" href="/#tentang" data-dialog="about-dialog" title="Tentang Berkas Kantor" aria-label="Tentang Berkas Kantor">{{template "icon" "info"}}</a>
 <dialog class="page-modal" id="about-dialog" aria-labelledby="login-title">

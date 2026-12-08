@@ -12,14 +12,33 @@ Aplikasi berbagi file untuk jaringan kantor, berjalan di server milik sendiri, s
 - **Pantau file (admin)**: resource server, pemakaian per akun, semua file beserta waktu terakhir dipakai, dan hapus massal file lama. Admin **tidak dapat membuka isi** file pribadi pegawai, dan pemilik diberi tahu bila filenya dihapus admin.
 - Unggahan dialirkan ke disk (RAM rendah, diuji 1 GB) dan unggahan yang terputus bisa diulang.
 
-## Kebutuhan
+## Cara termudah: PC Windows (mode mandiri)
+
+1. Salin `Berkas.exe` ke PC yang akan menjadi server, lalu **klik dua kali**.
+2. Bila Windows menanyakan pemasangan sertifikat, pilih **Yes**. Bila Windows Firewall menanyakan izin, pilih **Allow access**.
+3. Browser terbuka di halaman penyiapan untuk membuat akun admin pertama. Jendela hitam Berkas menampilkan alamat untuk PC lain, misalnya `https://192.168.1.10:8096`.
+4. Di setiap PC pegawai, buka alamat itu, klik **Pasang sertifikat** di halaman login, lalu jalankan file yang terunduh (cukup sekali per PC).
+
+Biarkan jendela Berkas tetap terbuka selama dipakai. Data tersimpan di `C:\ProgramData\Berkas`. Agar alamatnya tidak berubah, atur IP tetap untuk PC server di router.
+
+Dalam mode mandiri, Berkas membuat penerbit sertifikat (CA) sendiri. CA itu dibatasi (*name constraints*) hanya untuk alamat IP jaringan lokal, sehingga sertifikat yang dipasang di PC pegawai tidak dapat dipakai untuk menyamar sebagai situs internet. Mode ini juga bisa dijalankan di Linux dengan `filesharing -mandiri` (opsi: `-port`, `-ip`, `-root`, `-tanpa-browser`).
+
+Build `Berkas.exe` dari Linux atau Windows:
+
+```bash
+GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o Berkas.exe ./cmd/filesharing
+```
+
+## Server Linux dengan Nginx
+
+### Kebutuhan
 
 - PC server Linux dengan systemd dan Nginx (diuji di Ubuntu)
 - Go 1.22 atau lebih baru (hanya untuk build)
 - [mkcert](https://github.com/FiloSottile/mkcert) untuk sertifikat HTTPS di jaringan lokal
 - Alamat IP server yang tetap (atur IP statis atau reservasi DHCP di router)
 
-## Pemasangan
+### Pemasangan
 
 ```bash
 git clone https://github.com/adialfatih/Berkas.git && cd Berkas
@@ -37,7 +56,7 @@ sudo -u filesharing /data/project/filesharing/bin/filesharing -root /data/projec
 
 Skrip pasang membuat akun sistem `filesharing`, direktori data bermode `0700`, unit systemd (aplikasi mendengar di soket Unix), dan situs Nginx HTTPS di `IP:PORT`. Firewall tidak diubah; contoh perintah `ufw` dicetak di akhir.
 
-### PC pegawai
+#### PC pegawai
 
 Browser pegawai harus mempercayai sertifikat server. Buat pemasang Windows sekali, lalu bagikan ke setiap PC (klik dua kali, setujui izin administrator):
 

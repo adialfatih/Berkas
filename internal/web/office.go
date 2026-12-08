@@ -90,6 +90,10 @@ func (s application) serveFile(w http.ResponseWriter, r *http.Request, user acco
 func (s application) adminPage(w http.ResponseWriter, r *http.Request, user accounts.Account) {
 	data := page{User: user}
 	data.ResetID, _ = strconv.ParseInt(r.URL.Query().Get("reset"), 10, 64)
+	if r.URL.Query().Get("baru") == "1" {
+		data.Notice = "baru"
+		data.Cert = s.opts.Authority != nil
+	}
 	s.employeeList(w, r, http.StatusOK, data)
 }
 

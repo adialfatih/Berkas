@@ -223,7 +223,8 @@ function enhancePasswords(root) {
     const submit = form.querySelector("[data-submit]");
     function update() {
       const value = input.value;
-      const report = passwordReport(value, input.dataset.username || "", input.dataset.default || "");
+      const from = input.dataset.usernameFrom && form.querySelector(input.dataset.usernameFrom);
+      const report = passwordReport(value, from ? from.value : input.dataset.username || "", input.dataset.default || "");
       meter.dataset.level = value ? String(report.level + 1) : "0";
       label.textContent = value ? "Kekuatan: " + LEVELS[report.level] : "Kekuatan: belum diisi";
       label.dataset.level = value ? String(report.level + 1) : "0";
@@ -239,6 +240,7 @@ function enhancePasswords(root) {
     }
     input.addEventListener("input", update);
     confirm.addEventListener("input", update);
+    if (input.dataset.usernameFrom) form.querySelector(input.dataset.usernameFrom)?.addEventListener("input", update);
     update();
   }
 }

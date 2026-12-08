@@ -13,8 +13,10 @@ var ui embed.FS
 
 var views = template.Must(template.New("").Funcs(viewFuncs).ParseFS(ui, "*.html"))
 
-func Handler(store *foundation.Store) http.Handler {
-	s := application{store}
+func Handler(store *foundation.Store) http.Handler { return HandlerWith(store, Options{}) }
+
+func HandlerWith(store *foundation.Store, opts Options) http.Handler {
+	s := application{store, opts}
 	db := store.DB
 	mux := http.NewServeMux()
 	mux.Handle("GET /assets/", http.FileServerFS(ui))
@@ -26,10 +28,16 @@ func Handler(store *foundation.Store) http.Handler {
 			w.WriteHeader(http.StatusServiceUnavailable)
 		}
 		views.ExecuteTemplate(w, "index.html", struct {
-			Ready   bool
-			Checked string
-		}{ready, time.Now().UTC().Format(time.RFC3339)})
+			Ready, Cert, NeedSetup bool
+			Checked, Address       string
+		}{ready, opts.Authority != nil, ready && s.needsSetup(r), time.Now().UTC().Format(time.RFC3339), opts.Address})
 	})
+	mux.HandleFunc("GET /siapkan", s.setupPage)
+	mux.HandleFunc("POST /siapkan", s.setup)
+	if opts.Authority != nil {
+		mux.HandleFunc("GET /sertifikat", s.certificateInstaller)
+		mux.HandleFunc("GET /sertifikat.crt", s.certificateFile)
+	}
 	mux.HandleFunc("GET /login", s.loginPage)
 	mux.HandleFunc("POST /login", s.login)
 	mux.HandleFunc("POST /logout", s.protected(s.logout, false))

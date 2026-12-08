@@ -407,6 +407,13 @@ h3.sub { margin: 6px 0 4px; font-size: .95rem; }
 /* Halaman tengah (login, status) */
 .center-page { display: grid; place-items: center; padding: 24px; background: radial-gradient(1200px 600px at 10% -10%, #dcefe7, transparent), var(--bg); }
 .auth-card { width: min(420px, 100%); }
+.cert-link { display: flex; align-items: center; gap: 8px; margin-top: 16px; padding: 10px 12px; border-radius: 10px; background: #f6f8f7; color: var(--text); font-size: .88rem; text-decoration: none; }
+.cert-link:hover { background: var(--accent-soft); }
+.cert-link .icon { flex: none; color: var(--accent); }
+.address { padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-strong); overflow-wrap: anywhere; }
+.setup-card { width: min(460px, 100%); }
+.welcome { margin-bottom: 18px; border: 1px solid var(--accent); }
+.welcome h2 { display: flex; align-items: center; gap: 10px; color: var(--accent-strong); }
 .home-page { align-content: start; gap: 22px; padding-top: 48px; padding-bottom: 48px; }
 .about-card { width: min(760px, 100%); margin: 0; padding: 28px 30px; }
 .about-head { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 8px; }

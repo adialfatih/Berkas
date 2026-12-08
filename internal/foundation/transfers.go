@@ -12,7 +12,6 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
-	"syscall"
 )
 
 var (
@@ -20,15 +19,6 @@ var (
 	ErrUploadID   = errors.New("Identitas unggahan tidak valid.")
 	blobID        = regexp.MustCompile(`^[0-9a-f]{32}$`)
 )
-
-func syncDir(dir string) error {
-	f, err := os.Open(dir)
-	if err != nil {
-		return err
-	}
-	defer f.Close()
-	return f.Sync()
-}
 
 func removeIfPresent(path string) error {
 	err := os.Remove(path)
@@ -203,13 +193,9 @@ func (s *Store) purgeBlob(ctx context.Context, key string) error {
 // AcquireStorage is held by the serving process until shutdown. Bootstrap commands
 // only open the database and never sweep another process's in-flight uploads.
 func (s *Store) AcquireStorage() (*os.File, error) {
-	lock, err := os.Open(s.TempDir)
+	lock, err := lockStorage(s.TempDir)
 	if err != nil {
-		return nil, err
-	}
-	if err = syscall.Flock(int(lock.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
-		lock.Close()
-		return nil, fmt.Errorf("mengunci penyimpanan unggahan: %w", err)
+		return nil, fmt.Errorf("%w: %v", ErrStorageBusy, err)
 	}
 	if err := s.recoverStorage(); err != nil {
 		lock.Close()

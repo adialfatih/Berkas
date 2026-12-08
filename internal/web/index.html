@@ -8,8 +8,11 @@
   <p class="status {{if not .Ready}}issue{{end}}">{{if .Ready}}{{template "icon" "check"}}<span>Layanan tersedia</span>{{else}}{{template "icon" "alert"}}<span>Layanan terganggu</span>{{end}}</p>
   <p>{{if .Ready}}Aplikasi dapat membaca database berkas kantor.{{else}}Database berkas kantor belum dapat diakses.{{end}}</p>
   <p class="muted">Terakhir diperiksa <time datetime="{{.Checked}}">{{.Checked}}</time></p>
+  {{if .Address}}<p class="address">Alamat untuk PC lain: <strong>{{.Address}}</strong></p>{{end}}
   <div class="actions">
-    <a class="button primary" href="/saya">{{template "icon" "home"}}<span>Masuk ke aplikasi</span></a>
+    {{if .NeedSetup}}<a class="button primary" href="/siapkan">{{template "icon" "admin"}}<span>Buat admin pertama</span></a>
+    {{else}}<a class="button primary" href="/saya">{{template "icon" "home"}}<span>Masuk ke aplikasi</span></a>{{end}}
+    {{if .Cert}}<a class="button ghost" href="/sertifikat" download>{{template "icon" "lock"}}<span>Pasang sertifikat</span></a>{{end}}
     <a class="button ghost" href="/">{{template "icon" "refresh"}}<span>Periksa ulang</span></a>
   </div>
 </main>

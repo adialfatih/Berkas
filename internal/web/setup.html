@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="id">
+<head>{{template "head"}}<title>Penyiapan · Berkas Kantor</title></head>
+<body class="center-page">
+<main class="card auth-card setup-card">
+  <div class="brand brand-large">{{template "icon" "logo"}}<span>Berkas Kantor</span></div>
+  {{with .Setup}}{{if .Allowed}}
+  <h1>Selamat datang!</h1>
+  <p class="intro">Buat akun <strong>admin</strong> pertama. Admin dapat membuat akun pegawai dan memantau penyimpanan.</p>
+  <form class="fields" method="post" action="/siapkan" data-password-form>
+    {{if $.Error}}<p class="alert" role="alert">{{template "icon" "alert"}}<span>{{$.Error}}</span></p>{{end}}
+    <div class="field">
+      <input id="setup-name" name="name" value="{{.Name}}" placeholder="Contoh: Budi Santoso" maxlength="120" autocomplete="name" required>
+      <label for="setup-name">Nama lengkap</label>
+    </div>
+    <div class="field">
+      <input id="setup-username" name="username" value="{{.Username}}" placeholder="Contoh: admin.kantor" maxlength="64" pattern="[A-Za-z0-9._\-]+" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      <label for="setup-username">Nama pengguna untuk login</label>
+    </div>
+    <div class="field">
+      <input type="password" id="password-new" name="password" minlength="12" maxlength="72" placeholder="Minimal 12 karakter, contoh: Kopi-Pagi-Hari-27" autocomplete="new-password" required
+        data-strength data-username-from="#setup-username" data-default="admin12345" aria-describedby="strength-label strength-rules">
+      <label for="password-new">Kata sandi</label>
+      {{template "reveal" "password-new"}}
+    </div>
+    <div class="meter" data-level="0" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <p class="meter-label" id="strength-label" aria-live="polite">Kekuatan: belum diisi</p>
+    <ul class="rules" id="strength-rules">
+      <li data-rule="length">Minimal 12 karakter</li>
+      <li data-rule="mix">Gabungan huruf besar, huruf kecil, angka, atau simbol</li>
+      <li data-rule="username">Tidak memuat nama pengguna</li>
+      <li data-rule="common">Bukan kata umum (admin, password, 123456)</li>
+    </ul>
+    <div class="field">
+      <input type="password" id="password-confirm" name="confirm" maxlength="72" placeholder="Ketik ulang kata sandi" autocomplete="new-password" required data-confirm="#password-new">
+      <label for="password-confirm">Ulangi kata sandi</label>
+      {{template "reveal" "password-confirm"}}
+    </div>
+    <p class="match" id="password-match" aria-live="polite"></p>
+    <small class="help">Catat kata sandi ini di tempat aman. Bila lupa, kata sandi admin hanya bisa direset dari PC server.</small>
+    <button class="primary wide" data-submit>{{template "icon" "check"}}<span>Buat admin dan mulai</span></button>
+  </form>
+  {{else}}
+  <h1>Penyiapan belum selesai</h1>
+  <p class="status issue">{{template "icon" "lock"}}<span>Hanya bisa dari PC server</span></p>
+  <p>Demi keamanan, akun admin pertama hanya dapat dibuat dari PC tempat Berkas Kantor dijalankan. Buka alamat Berkas di browser PC server tersebut.</p>
+  <p class="muted small-note">{{template "icon" "info"}}<span>Server Linux dengan Nginx: buat admin lewat perintah <code>filesharing -init-admin NAMA</code>.</span></p>
+  {{end}}{{end}}
+</main>
+</body>
+</html>

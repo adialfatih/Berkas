@@ -15,8 +15,10 @@
     <progress max="100" value="{{$d}}" aria-label="Disk {{$d}} persen"></progress><small>{{size .DiskUsed}} dari {{size .DiskTotal}} · sisa {{size .DiskFree}}</small></div>
   <div class="card stat{{if ge $m 90}} full{{else if ge $m 75}} warn{{end}}"><span class="stat-head">{{template "icon" "memory"}}RAM server</span><strong>{{$m}}%</strong>
     <progress max="100" value="{{$m}}" aria-label="RAM {{$m}} persen"></progress><small>{{size .MemUsed}} dari {{size .MemTotal}} · aplikasi {{size .AppMemory}}</small></div>
-  <div class="card stat{{if ge $c 90}} full{{else if ge $c 75}} warn{{end}}"><span class="stat-head">{{template "icon" "cpu"}}Beban CPU</span><strong>{{$c}}%</strong>
-    <progress max="100" value="{{$c}}" aria-label="CPU {{$c}} persen"></progress><small>rata-rata 1 menit {{load .Load1}} · {{.CPUs}} inti</small></div>
+  {{if lt .Load1 0.0}}<div class="card stat"><span class="stat-head">{{template "icon" "cpu"}}Prosesor</span><strong>{{.CPUs}} inti</strong>
+    <progress max="100" value="0" aria-hidden="true"></progress><small>beban CPU dapat dilihat di Task Manager</small></div>
+  {{else}}<div class="card stat{{if ge $c 90}} full{{else if ge $c 75}} warn{{end}}"><span class="stat-head">{{template "icon" "cpu"}}Beban CPU</span><strong>{{$c}}%</strong>
+    <progress max="100" value="{{$c}}" aria-label="CPU {{$c}} persen"></progress><small>rata-rata 1 menit {{load .Load1}} · {{.CPUs}} inti</small></div>{{end}}
   <div class="card stat"><span class="stat-head">{{template "icon" "file"}}Semua file</span><strong>{{size .AllBytes}}</strong>
     <progress max="100" value="{{percent .AllBytes .DiskTotal}}" aria-label="Bagian disk untuk file"></progress><small>{{.Files}} file di semua akun</small></div>
   {{end}}

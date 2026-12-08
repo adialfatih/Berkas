@@ -13,7 +13,10 @@ import (
 	"filesharing/internal/foundation"
 )
 
-type application struct{ *foundation.Store }
+type application struct {
+	*foundation.Store
+	opts Options
+}
 
 type page struct {
 	Title, Scope, Term, Action string
@@ -36,6 +39,9 @@ type page struct {
 	Activity                   foundation.FileActivity
 	Monitor                    monitorPage
 	Removed                    []foundation.RemovedFile
+	Setup                      setupPage
+	// Cert is set when this server offers its certificate for download.
+	Cert bool
 }
 
 func render(w http.ResponseWriter, status int, view string, data page) {
@@ -145,7 +151,11 @@ func (s application) protected(next authenticatedHandler, admin bool) http.Handl
 }
 
 func (s application) loginPage(w http.ResponseWriter, r *http.Request) {
-	render(w, http.StatusOK, "login.html", page{})
+	if s.needsSetup(r) {
+		http.Redirect(w, r, "/siapkan", http.StatusSeeOther)
+		return
+	}
+	render(w, http.StatusOK, "login.html", page{Cert: s.opts.Authority != nil})
 }
 
 func (s application) login(w http.ResponseWriter, r *http.Request) {
@@ -155,7 +165,7 @@ func (s application) login(w http.ResponseWriter, r *http.Request) {
 	username := r.PostForm.Get("username")
 	token, err := accounts.Login(r.Context(), s.DB, username, r.PostForm.Get("password"))
 	if errors.Is(err, accounts.ErrCredentials) {
-		render(w, http.StatusUnauthorized, "login.html", page{Username: username, Error: "Nama pengguna atau kata sandi salah."})
+		render(w, http.StatusUnauthorized, "login.html", page{Username: username, Error: "Nama pengguna atau kata sandi salah.", Cert: s.opts.Authority != nil})
 		return
 	}
 	if err != nil {

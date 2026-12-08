@@ -1,14 +1,11 @@
 package web
 
 import (
-	"bufio"
 	"net/http"
 	"net/url"
-	"os"
 	"runtime"
 	"strconv"
 	"strings"
-	"syscall"
 
 	"filesharing/internal/accounts"
 	"filesharing/internal/foundation"
@@ -38,17 +35,6 @@ type monitorPage struct {
 	Back     string
 }
 
-func diskUsage(path string) (used, total, free int64) {
-	var st syscall.Statfs_t
-	if syscall.Statfs(path, &st) != nil {
-		return 0, 0, 0
-	}
-	total = int64(st.Blocks) * int64(st.Bsize)
-	free = int64(st.Bavail) * int64(st.Bsize)
-	used = total - int64(st.Bfree)*int64(st.Bsize)
-	return used, total, free
-}
-
 func (s application) serverLoad(r *http.Request) (*accounts.ServerLoad, error) {
 	used, total, _ := diskUsage(s.FilesDir)
 	var all int64
@@ -56,44 +42,6 @@ func (s application) serverLoad(r *http.Request) (*accounts.ServerLoad, error) {
 		return nil, err
 	}
 	return &accounts.ServerLoad{DiskUsed: used, DiskTotal: total, AllBytes: all}, nil
-}
-
-// memInfo reads total and available memory from /proc/meminfo, in bytes.
-func memInfo() (used, total int64) {
-	f, err := os.Open("/proc/meminfo")
-	if err != nil {
-		return 0, 0
-	}
-	defer f.Close()
-	var available int64
-	scan := bufio.NewScanner(f)
-	for scan.Scan() {
-		fields := strings.Fields(scan.Text())
-		if len(fields) < 2 {
-			continue
-		}
-		kb, _ := strconv.ParseInt(fields[1], 10, 64)
-		switch fields[0] {
-		case "MemTotal:":
-			total = kb * 1024
-		case "MemAvailable:":
-			available = kb * 1024
-		}
-	}
-	return total - available, total
-}
-
-func loadAverage() float64 {
-	b, err := os.ReadFile("/proc/loadavg")
-	if err != nil {
-		return 0
-	}
-	fields := strings.Fields(string(b))
-	if len(fields) == 0 {
-		return 0
-	}
-	v, _ := strconv.ParseFloat(fields[0], 64)
-	return v
 }
 
 func (s application) stats(r *http.Request) (serverStats, error) {

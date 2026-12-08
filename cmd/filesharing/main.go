@@ -9,6 +9,8 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -18,7 +20,11 @@ import (
 )
 
 func main() {
-	root := flag.String("root", foundation.OfficeRoot, "direktori instalasi dan penyimpanan")
+	root := flag.String("root", defaultRoot(), "direktori instalasi dan penyimpanan")
+	standalone := flag.Bool("mandiri", false, "mode mandiri: HTTPS sendiri di jaringan kantor tanpa Nginx (bawaan di Windows bila dijalankan tanpa opsi)")
+	port := flag.Int("port", 8096, "port HTTPS mode mandiri")
+	ip := flag.String("ip", "", "alamat IP server untuk mode mandiri (bawaan: dideteksi otomatis)")
+	noBrowser := flag.Bool("tanpa-browser", false, "mode mandiri: jangan membuka browser")
 	listen := flag.String("listen", "127.0.0.1:8096", "alamat HTTP lokal, atau unix:JALUR untuk soket Unix; diabaikan bila systemd menyerahkan soket")
 	admin := flag.String("init-admin", "", "buat admin pertama dan tampilkan kata sandi acak sekali, lalu keluar")
 	list := flag.Bool("list-accounts", false, "tampilkan daftar akun, lalu keluar")
@@ -42,9 +48,27 @@ func main() {
 		}
 		return
 	}
+	if *standalone || (runtime.GOOS == "windows" && len(os.Args) == 1) {
+		if err := runStandalone(*root, *ip, *port, !*noBrowser); err != nil {
+			fmt.Fprintf(os.Stderr, "\nGAGAL: %v\n", err)
+			waitBeforeExit()
+			os.Exit(1)
+		}
+		return
+	}
 	if err := run(*root, *listen); err != nil {
 		log.Fatal(err)
 	}
+}
+
+// defaultRoot keeps data where a Windows PC keeps data for all users.
+func defaultRoot() string {
+	if runtime.GOOS == "windows" {
+		if dir := os.Getenv("ProgramData"); dir != "" {
+			return filepath.Join(dir, "Berkas")
+		}
+	}
+	return foundation.OfficeRoot
 }
 
 func run(root, listen string) error {
