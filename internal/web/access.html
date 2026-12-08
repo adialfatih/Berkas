@@ -1,0 +1,31 @@
+<!doctype html><html lang="id"><head>{{template "head"}}<title>Detail akses · {{.Detail.Name}}</title></head>
+<body>{{template "shellStart" .}}
+<div class="page-head with-icon">
+  <span class="type-icon big {{fileIcon .Detail.Name .Detail.Kind}}">{{template "icon" (fileIcon .Detail.Name .Detail.Kind)}}</span>
+  <div><h1>{{.Detail.Name}}</h1><p class="intro">{{fileLabel .Detail.Name .Detail.Kind}} · Pemilik · {{.Detail.Owner}}</p></div>
+</div>
+<div class="actions">
+  {{if eq .Detail.Kind "file"}}<a class="button primary" href="/file/{{.Detail.ID}}" download>{{template "icon" "download"}}<span>Unduh file</span></a>{{end}}
+  {{if eq .Detail.OwnerID .User.ID}}<a class="button ghost" href="/item/{{.Detail.ID}}/bagikan">{{template "icon" "share"}}<span>Bagikan</span></a>
+  <a class="button ghost" href="/item/{{.Detail.ID}}/atur">{{template "icon" "settings"}}<span>Atur</span></a>{{end}}
+</div>
+{{if previewable .Detail.Name .Detail.Kind}}<figure class="card image-card"><a href="/file/{{.Detail.ID}}" download data-preview="/file/{{.Detail.ID}}/lihat" data-name="{{.Detail.Name}}" title="Klik untuk memperbesar"><img src="/file/{{.Detail.ID}}/lihat?sumber=detail" alt="Pratinjau {{.Detail.Name}}" loading="lazy"></a></figure>{{end}}
+<section class="card" aria-labelledby="access-title"><h2 id="access-title">{{template "icon" "users"}}Detail akses</h2>
+{{if .Detail.Sources}}<ul class="list">{{range .Detail.Sources}}<li><span class="avatar" aria-hidden="true">{{if .Recipient}}{{template "icon" "user"}}{{else}}{{template "icon" "globe"}}{{end}}</span><strong class="grow">{{.RecipientName}}</strong><span class="badge">{{if .Direct}}Izin langsung{{else if .Folder}}Melalui folder {{.Folder}}{{else}}Melalui folder induk{{end}}</span></li>{{end}}</ul>
+{{else}}<p class="muted with-icon">{{template "icon" "lock"}}<span>Pribadi. Hanya pemilik yang memiliki akses.</span></p>{{end}}</section>
+{{if eq .Detail.Kind "folder"}}<section class="card" aria-labelledby="children-title"><h2 id="children-title">{{template "icon" "folder"}}Isi folder</h2>{{if .Detail.Children}}{{template "sharedItems" .Detail.Children}}{{else}}<p class="muted">Tidak ada item yang dapat ditampilkan.</p>{{end}}</section>{{end}}
+{{if and (eq .Detail.OwnerID .User.ID) (eq .Detail.Kind "file")}}{{with .Activity}}<section class="card" aria-labelledby="activity-title"><h2 id="activity-title">{{template "icon" "chart"}}Aktivitas file</h2>
+<div class="usage-numbers activity-numbers">
+  <div><small>Dilihat</small><strong>{{.Views}}×</strong><small>{{if .LastView}}terakhir {{ago .LastView}}{{else}}belum pernah{{end}}</small></div>
+  <div><small>Diunduh</small><strong>{{.Downloads}}×</strong><small>{{if .LastDownload}}terakhir {{ago .LastDownload}}{{else}}belum pernah{{end}}</small></div>
+  <div><small>Diunggah</small><strong class="date">{{when .Created}}</strong><small>diubah {{when .Updated}}</small></div>
+</div>
+{{if .People}}<h3 class="sub">Dilihat atau diunduh oleh</h3><ul class="list">{{range .People}}<li><span class="avatar" aria-hidden="true">{{template "icon" "user"}}</span>
+  <span class="grow"><strong>{{if eq .Username $.User.Username}}Anda{{else}}{{.Name}}{{end}}</strong><small>{{.Username}} · terakhir {{when .Last}}</small></span>
+  <span class="badge">{{template "icon" "eye"}} {{.Views}}</span><span class="badge ok">{{template "icon" "download"}} {{.Downloads}}</span></li>{{end}}</ul>
+{{else}}<p class="muted">Belum ada yang melihat atau mengunduh file ini.</p>{{end}}
+<p class="muted small-note">Dihitung dari membuka Detail akses atau pratinjau gambar (dilihat) dan mengunduh file. Pemilik membuka halaman ini tidak dihitung.</p>
+</section>{{end}}{{end}}
+{{if eq .Detail.OwnerID .User.ID}}<section class="card" aria-labelledby="history-title"><h2 id="history-title">{{template "icon" "history"}}Riwayat perubahan akses</h2>
+{{if .Detail.Events}}<ul class="list timeline">{{range .Detail.Events}}<li><span class="grow">{{.Description}}<small>{{.Actor}} · {{.When}} UTC</small></span></li>{{end}}</ul>{{else}}<p class="muted">Belum ada perubahan pada item ini.</p>{{end}}</section>{{end}}
+{{template "shellEnd"}}</body></html>

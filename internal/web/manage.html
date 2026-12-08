@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="id"><head>{{template "head"}}<title>Atur {{.Current.Name}} · Berkas Kantor</title></head>
+<body>{{template "shellStart" .}}
+{{template "back" (printf "/saya?folder=%d" .Current.Parent)}}
+<div class="page-head with-icon">
+  <span class="type-icon big {{fileIcon .Current.Name .Current.Kind}}">{{template "icon" (fileIcon .Current.Name .Current.Kind)}}</span>
+  <div><h1>{{.Current.Name}}</h1><p class="intro">Atur {{if eq .Current.Kind "folder"}}folder{{else}}file{{end}} milik Anda.</p></div>
+</div>
+<div class="actions">
+  <a class="button ghost" href="/item/{{.Current.ID}}/akses">{{template "icon" "info"}}<span>Detail akses</span></a>
+  <a class="button ghost" href="/item/{{.Current.ID}}/bagikan">{{template "icon" "share"}}<span>Bagikan</span></a>
+</div>
+<div class="split">
+  <section class="card" aria-labelledby="rename-title"><h2 id="rename-title">{{template "icon" "edit"}}Ganti nama</h2>
+    <form class="fields" method="post" action="/item/{{.Current.ID}}/nama">
+      <div class="field">
+        <input id="rename" name="name" value="{{.Current.Name}}" placeholder="Nama baru, contoh: Laporan Final.docx" autocomplete="off" required>
+        <label for="rename">Nama {{if eq .Current.Kind "folder"}}folder{{else}}file{{end}}</label>
+      </div>
+      <button class="primary">{{template "icon" "check"}}<span>Ganti nama</span></button>
+    </form></section>
+  <section class="card" aria-labelledby="move-title"><h2 id="move-title">{{template "icon" "move"}}Pindahkan</h2>
+    <form class="fields" method="post" action="/item/{{.Current.ID}}/pindah">
+      <div class="field">
+        <select id="destination" name="folder"><option value="0">File Saya</option>{{range .Destinations}}<option value="{{.ID}}" {{if eq .ID $.Current.Parent}}selected{{end}}>File Saya / {{.Name}}</option>{{end}}</select>
+        <label for="destination">Folder tujuan</label>
+      </div>
+      <small class="help">Tips: di halaman File Saya, item juga bisa diseret langsung ke folder tujuan.</small>
+      <button class="primary">{{template "icon" "move"}}<span>Pindahkan</span></button>
+    </form></section>
+</div>
+<section class="card danger-zone" aria-labelledby="delete-title"><h2 id="delete-title">{{template "icon" "trash"}}Hapus</h2>
+  <p class="muted">Anda akan melihat jumlah item yang terdampak sebelum menghapus.</p>
+  <a class="button ghost danger" href="/item/{{.Current.ID}}/hapus">{{template "icon" "trash"}}<span>Hapus {{if eq .Current.Kind "folder"}}folder{{else}}file{{end}}…</span></a>
+</section>
+{{template "shellEnd"}}</body></html>

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id">
+<head>{{template "head"}}<title>Pantau file · Berkas Kantor</title></head>
+<body>{{template "shellStart" .}}
+{{with .Monitor}}
+<div class="page-head with-icon">
+  <span class="avatar big" aria-hidden="true">{{template "icon" "monitor"}}</span>
+  <div><h1>Pantau file</h1><p class="intro">Resource server, pemakaian per akun, dan semua file yang diunggah pegawai. Admin dapat menghapus file, tetapi tidak membuka isinya.</p></div>
+</div>
+{{if .Removed}}<p class="success" role="status">{{template "icon" "check"}}<span>{{.Removed}} file dihapus, {{size .Freed}} ruang dibebaskan. Pemilik melihat catatannya di halaman Penyimpanan mereka.</span></p>{{end}}
+
+<section class="stat-grid" aria-label="Resource server">
+  {{with .Stats}}{{$d := percent .DiskUsed .DiskTotal}}{{$m := percent .MemUsed .MemTotal}}{{$c := perMille .Load1 .CPUs}}
+  <div class="card stat{{if ge $d 90}} full{{else if ge $d 75}} warn{{end}}"><span class="stat-head">{{template "icon" "drive"}}Disk data</span><strong>{{$d}}%</strong>
+    <progress max="100" value="{{$d}}" aria-label="Disk {{$d}} persen"></progress><small>{{size .DiskUsed}} dari {{size .DiskTotal}} · sisa {{size .DiskFree}}</small></div>
+  <div class="card stat{{if ge $m 90}} full{{else if ge $m 75}} warn{{end}}"><span class="stat-head">{{template "icon" "memory"}}RAM server</span><strong>{{$m}}%</strong>
+    <progress max="100" value="{{$m}}" aria-label="RAM {{$m}} persen"></progress><small>{{size .MemUsed}} dari {{size .MemTotal}} · aplikasi {{size .AppMemory}}</small></div>
+  <div class="card stat{{if ge $c 90}} full{{else if ge $c 75}} warn{{end}}"><span class="stat-head">{{template "icon" "cpu"}}Beban CPU</span><strong>{{$c}}%</strong>
+    <progress max="100" value="{{$c}}" aria-label="CPU {{$c}} persen"></progress><small>rata-rata 1 menit {{load .Load1}} · {{.CPUs}} inti</small></div>
+  <div class="card stat"><span class="stat-head">{{template "icon" "file"}}Semua file</span><strong>{{size .AllBytes}}</strong>
+    <progress max="100" value="{{percent .AllBytes .DiskTotal}}" aria-label="Bagian disk untuk file"></progress><small>{{.Files}} file di semua akun</small></div>
+  {{end}}
+</section>
+
+<section class="card" aria-labelledby="accounts-title">
+  <h2 id="accounts-title">{{template "icon" "users"}}Pemakaian per akun</h2>
+  <ul class="list type-usage">{{range .Accounts}}
+    <li><span class="avatar" aria-hidden="true">{{template "icon" "user"}}</span>
+      <span class="grow"><strong>{{.Name}}</strong><small>{{.Username}}{{if eq .Role "admin"}} · admin{{end}}{{if not .Active}} · nonaktif{{end}} · {{.Files}} file</small>
+        <progress max="100" value="{{percent .Bytes quota}}" aria-label="{{percent .Bytes quota}} persen dari kuota"></progress></span>
+      <span class="amount">{{size .Bytes}}<small>{{percent .Bytes quota}}% kuota</small></span>
+      <a class="icon-button" href="/admin/file?pemilik={{.ID}}" title="Lihat file {{.Name}}" aria-label="Lihat file {{.Name}}">{{template "icon" "chevron-right"}}</a></li>{{end}}</ul>
+</section>
+
+<section class="card" aria-labelledby="files-title">
+  <h2 id="files-title">{{template "icon" "file"}}Semua file</h2>
+  <form class="filters" method="get" action="/admin/file">
+    <div class="field field-icon">{{template "icon" "search"}}<input type="search" id="mon-q" name="q" value="{{.Filter.Term}}" placeholder="Contoh: laporan" autocomplete="off"><label for="mon-q">Nama file</label></div>
+    <div class="field"><select id="mon-owner" name="pemilik"><option value="">Semua akun</option>{{range .Accounts}}<option value="{{.ID}}"{{if eq (printf "%d" .ID) $.Monitor.Owner}} selected{{end}}>{{.Name}} ({{.Username}})</option>{{end}}</select><label for="mon-owner">Pemilik</label></div>
+    <div class="field"><select id="mon-idle" name="lama">
+      <option value="">Kapan saja</option>
+      <option value="30"{{if selected .Idle "30"}} selected{{end}}>Tidak dipakai ≥ 30 hari</option>
+      <option value="90"{{if selected .Idle "90"}} selected{{end}}>Tidak dipakai ≥ 90 hari</option>
+      <option value="180"{{if selected .Idle "180"}} selected{{end}}>Tidak dipakai ≥ 180 hari</option>
+      <option value="365"{{if selected .Idle "365"}} selected{{end}}>Tidak dipakai ≥ 1 tahun</option></select><label for="mon-idle">Terakhir dipakai</label></div>
+    <div class="field"><select id="mon-sort" name="urut">
+      <option value="">Paling lama tidak dipakai</option>
+      <option value="besar"{{if selected .Filter.Sort "besar"}} selected{{end}}>Ukuran terbesar</option>
+      <option value="baru"{{if selected .Filter.Sort "baru"}} selected{{end}}>Unggahan terbaru</option>
+      <option value="unduh"{{if selected .Filter.Sort "unduh"}} selected{{end}}>Paling sering diunduh</option></select><label for="mon-sort">Urutkan</label></div>
+    <button class="primary">{{template "icon" "search"}}<span>Terapkan</span></button>
+  </form>
+
+  {{if .Files}}
+  <form method="get" action="/admin/file/hapus" data-modal id="bulk">
+    <input type="hidden" name="kembali" value="{{.Back}}">
+    <div class="bulk-bar"><label class="check"><input type="checkbox" id="check-all"><span>Pilih semua</span></label>
+      <span class="muted" id="bulk-count">{{.Total}} file{{if gt .Total (len .Files)}}, ditampilkan {{len .Files}}{{end}}</span>
+      <button class="delete" id="bulk-delete">{{template "icon" "trash"}}<span>Hapus terpilih</span></button></div>
+    <div class="table-wrap"><table class="data-table">
+      <thead><tr><th scope="col"><span class="visually-hidden">Pilih</span></th><th scope="col">File</th><th scope="col">Pemilik</th><th scope="col" class="num">Ukuran</th>
+        <th scope="col">Diunggah · diubah</th><th scope="col">Dilihat · diunduh</th><th scope="col">Terakhir dipakai</th><th scope="col"><span class="visually-hidden">Aksi</span></th></tr></thead>
+      <tbody>{{range .Files}}{{$idle := idleDays .LastUsed}}
+        <tr><td><input type="checkbox" name="id" value="{{.ID}}" aria-label="Pilih {{.Name}}"></td>
+          <td class="file-cell"><span class="type-icon {{fileIcon .Name "file"}}">{{template "icon" (fileIcon .Name "file")}}</span><span><strong>{{.Name}}</strong><small>{{if .Path}}{{.Path}}{{else}}File Saya{{end}}</small></span></td>
+          <td>{{.Owner}}<small>{{.OwnerUsername}}</small></td>
+          <td class="num">{{size .Size}}</td>
+          <td>{{when .Created}}<small>{{if ne .Updated .Created}}diubah {{when .Updated}}{{else}}belum diubah{{end}}</small></td>
+          <td><span class="counts"><span title="Dilihat">{{template "icon" "eye"}}{{.Views}}</span><span title="Diunduh">{{template "icon" "download"}}{{.Downloads}}</span></span><small>{{if .LastDownload}}unduh {{when .LastDownload}}{{else}}belum diunduh{{end}}</small></td>
+          <td><span class="badge{{if ge $idle 180}} stale{{else if ge $idle 90}} warn{{else}} ok{{end}}">{{ago .LastUsed}}</span></td>
+          <td><a class="icon-button danger" href="/admin/file/hapus?id={{.ID}}&amp;kembali={{$.Monitor.Back}}" data-modal title="Hapus {{.Name}}" aria-label="Hapus {{.Name}}">{{template "icon" "trash"}}</a></td></tr>{{end}}
+      </tbody></table></div>
+  </form>
+  <p class="muted small-note">"Terakhir dipakai" adalah waktu terbaru antara unggah, ubah, dilihat, atau diunduh. Hitungan dilihat dan diunduh dimulai sejak fitur ini dipasang.</p>
+  {{else}}<div class="empty small">{{template "icon" "cloud-drop"}}<p>Tidak ada file yang cocok dengan filter.</p></div>{{end}}
+</section>
+{{end}}
+{{template "shellEnd"}}
+</body>
+</html>

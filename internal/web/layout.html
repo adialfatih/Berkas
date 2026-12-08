@@ -1,0 +1,55 @@
+{{define "head"}}<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/app.css">
+<script src="/assets/app.js" defer></script>{{end}}
+
+{{define "icon"}}<svg class="icon" aria-hidden="true" focusable="false"><use href="/assets/icons.svg#{{.}}"></use></svg>{{end}}
+
+{{define "shellStart"}}<a class="skip" href="#konten">Langsung ke konten</a>
+<div class="app">
+<aside class="sidebar">
+  <a class="brand" href="/saya">{{template "icon" "logo"}}<span>Berkas Kantor</span></a>
+  {{if not .User.MustChange}}<nav class="side-nav" aria-label="Navigasi utama">
+    <a href="/saya" data-drop-folder="0"{{if eq .Section "saya"}} aria-current="page"{{end}}>{{template "icon" "home"}}<span>File Saya</span></a>
+    <a href="/dibagikan"{{if eq .Section "dibagikan"}} aria-current="page"{{end}}>{{template "icon" "users"}}<span>Dibagikan ke Saya</span></a>
+    <a href="/publik"{{if eq .Section "publik"}} aria-current="page"{{end}}>{{template "icon" "globe"}}<span>Publik Kantor</span></a>
+    <a href="/cari"{{if eq .Section "cari"}} aria-current="page"{{end}}>{{template "icon" "search"}}<span>Cari</span></a>
+    <a href="/akun"{{if eq .Section "akun"}} aria-current="page"{{end}}>{{template "icon" "user"}}<span>Akun Saya</span></a>
+    {{if eq .User.Role "admin"}}<a href="/admin/akun"{{if eq .Section "admin"}} aria-current="page"{{end}}>{{template "icon" "admin"}}<span>Akun pegawai</span></a>
+    <a href="/admin/file"{{if eq .Section "pantau"}} aria-current="page"{{end}}>{{template "icon" "monitor"}}<span>Pantau file</span></a>{{end}}
+  </nav>{{end}}
+  {{with .User.Server}}{{$d := percent .DiskUsed .DiskTotal}}
+  <a class="storage server{{if ge $d 90}} full{{else if ge $d 75}} warn{{end}}" href="/admin/file" title="Pantau resource server dan semua file">
+    <span class="storage-head">{{template "icon" "monitor"}}<span>Server</span><span class="pct">{{$d}}%</span></span>
+    <progress max="100" value="{{$d}}" aria-label="Disk server terpakai {{$d}} persen"></progress>
+    <small>Disk {{size .DiskUsed}} dari {{size .DiskTotal}}<br>File semua akun {{size .AllBytes}}</small>
+  </a>{{end}}
+  {{if not .User.MustChange}}{{$p := percent .User.UsedBytes quota}}
+  <a class="storage{{if ge $p 90}} full{{else if ge $p 75}} warn{{end}}" href="/penyimpanan" data-modal title="Lihat rincian penyimpanan">
+    <span class="storage-head">{{template "icon" "drive"}}<span>Penyimpanan</span><span class="pct">{{$p}}%</span></span>
+    <progress max="100" value="{{$p}}" aria-label="Penyimpanan terpakai {{$p}} persen"></progress>
+    <small>{{size .User.UsedBytes}} dari {{size quota}} terpakai</small>
+  </a>{{end}}
+  <div class="account">
+    <a class="who-link" href="/akun" title="Akun Saya"><span class="avatar" aria-hidden="true">{{template "icon" "user"}}</span>
+    <span class="who"><strong>{{.User.Name}}</strong><small>{{.User.Username}}{{if eq .User.Role "admin"}} · admin{{end}}</small></span></a>
+    <form method="post" action="/logout"><button class="icon-button" title="Keluar" aria-label="Keluar">{{template "icon" "logout"}}</button></form>
+  </div>
+</aside>
+<div class="workspace">
+<header class="topbar">
+  {{if not .User.MustChange}}<form class="top-search" action="/cari" method="get" role="search">
+    <div class="field field-icon">{{template "icon" "search"}}
+      <input type="search" id="top-search" name="q" placeholder="Contoh: laporan mei" autocomplete="off" required>
+      <label for="top-search">Cari file atau folder</label>
+    </div>
+  </form>{{end}}
+</header>
+<main id="konten" class="content">{{end}}
+
+{{define "shellEnd"}}</main>
+</div>
+</div>{{end}}
+
+{{define "back"}}<a class="back" href="{{.}}">{{template "icon" "arrow-left"}}<span>Kembali</span></a>{{end}}

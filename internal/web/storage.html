@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="id">
+<head>{{template "head"}}<title>Penyimpanan · Berkas Kantor</title></head>
+<body>{{template "shellStart" .}}
+{{$p := percent .Storage.Used quota}}
+<div class="page-head with-icon">
+  <span class="avatar big" aria-hidden="true">{{template "icon" "drive"}}</span>
+  <div><h1>Penyimpanan</h1><p class="intro">Batas penyimpanan setiap akun {{size quota}}. File yang dibagikan orang lain kepada Anda tidak dihitung.</p></div>
+</div>
+<section class="card storage-card{{if ge $p 90}} full{{else if ge $p 75}} warn{{end}}" aria-labelledby="usage-title">
+  <h2 id="usage-title" class="visually-hidden">Ringkasan pemakaian</h2>
+  <div class="usage-numbers">
+    <div><small>Terpakai</small><strong>{{size .Storage.Used}}</strong></div>
+    <div><small>Sisa</small><strong>{{size .Storage.Left}}</strong></div>
+    <div><small>Batas</small><strong>{{size quota}}</strong></div>
+  </div>
+  <progress class="usage-bar" max="100" value="{{$p}}" aria-label="Terpakai {{$p}} persen"></progress>
+  <p class="muted">{{$p}}% terpakai · {{.Storage.Files}} file dalam {{.Storage.Folders}} folder</p>
+  {{if ge $p 90}}<p class="alert" role="alert">{{template "icon" "alert"}}<span>Penyimpanan hampir penuh. Hapus file yang tidak diperlukan agar tetap bisa mengunggah.</span></p>{{end}}
+</section>
+<section class="card" aria-labelledby="types-title">
+  <h2 id="types-title">{{template "icon" "file"}}Rincian per jenis file</h2>
+  {{if .Storage.Groups}}<ul class="list type-usage">{{range .Storage.Groups}}
+    <li><span class="type-icon {{.Icon}}">{{template "icon" .Icon}}</span>
+      <span class="grow"><strong>{{.Label}}</strong><small>{{.Files}} file</small>
+        <progress max="100" value="{{percent .Bytes $.Storage.Used}}" aria-label="{{.Label}} {{percent .Bytes $.Storage.Used}} persen dari pemakaian"></progress></span>
+      <span class="amount">{{size .Bytes}}</span></li>{{end}}</ul>
+  {{else}}<div class="empty small">{{template "icon" "cloud-drop"}}<p>Belum ada file yang Anda unggah.</p></div>{{end}}
+</section>
+{{if .Removed}}<section class="card" aria-labelledby="removed-title">
+  <h2 id="removed-title">{{template "icon" "trash"}}File Anda yang dihapus admin</h2>
+  <ul class="list">{{range .Removed}}<li><span class="type-icon {{fileIcon .Name "file"}}">{{template "icon" (fileIcon .Name "file")}}</span>
+    <span class="grow"><strong>{{.Name}}</strong><small>{{size .Size}} · dihapus {{.Actor}} · {{when .At}}</small></span></li>{{end}}</ul>
+  <p class="muted small-note">Daftar ini menampilkan 90 hari terakhir.</p>
+</section>{{end}}
+<p class="muted small-note">{{template "icon" "info"}} Admin dapat melihat nama, ukuran, dan aktivitas file di semua akun untuk merapikan penyimpanan kantor, tetapi tidak dapat membuka isi file pribadi Anda.</p>
+{{template "shellEnd"}}
+</body>
+</html>

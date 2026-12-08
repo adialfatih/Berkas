@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="id"><head>{{template "head"}}<title>Konfirmasi hapus · Berkas Kantor</title></head>
+<body>{{template "shellStart" .}}
+{{template "back" (printf "/saya?folder=%d" .Removal.Item.Parent)}}
+<section class="card confirm-box" aria-labelledby="remove-title">
+  <span class="confirm-icon" aria-hidden="true">{{template "icon" "trash"}}</span>
+  <h1 id="remove-title">Hapus {{if eq .Removal.Item.Kind "folder"}}folder{{else}}file{{end}} ini?</h1>
+  <p class="confirm-name"><span class="type-icon {{fileIcon .Removal.Item.Name .Removal.Item.Kind}}">{{template "icon" (fileIcon .Removal.Item.Name .Removal.Item.Kind)}}</span><strong>{{.Removal.Item.Name}}</strong></p>
+  <p>Total <strong>{{.Removal.Count}} item</strong>{{if eq .Removal.Item.Kind "folder"}}, termasuk folder ini dan seluruh isinya{{end}}. Penghapusan tidak dapat dibatalkan.</p>
+  {{if .Removal.Mixed}}<p class="alert" role="alert">{{template "icon" "alert"}}<span>Folder berisi item milik pegawai lain. Penghapusan ditolak.</span></p>
+  <div class="actions"><a class="button ghost" href="/saya?folder={{.Removal.Item.Parent}}">Tutup</a></div>
+  {{else}}<form method="post" action="/item/{{.Removal.Item.ID}}/hapus"><input type="hidden" name="stamp" value="{{.Removal.Stamp}}">
+  <div class="actions"><a class="button ghost" href="/saya?folder={{.Removal.Item.Parent}}">Batal</a>
+  <button class="delete">{{template "icon" "trash"}}<span>Hapus permanen</span></button></div></form>{{end}}
+</section>
+{{template "shellEnd"}}</body></html>

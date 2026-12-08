@@ -1,0 +1,12 @@
+<!doctype html><html lang="id"><head>{{template "head"}}<title>Tinjau pembagian · Berkas Kantor</title></head>
+<body>{{template "shellStart" .}}
+{{template "back" (printf "/item/%d/bagikan" .Sharing.Item.ID)}}
+<div class="page-head"><h1>Tinjau pembagian</h1></div>
+<section class="card"><h2><span class="type-icon {{fileIcon .Sharing.Item.Name .Sharing.Item.Kind}}">{{template "icon" (fileIcon .Sharing.Item.Name .Sharing.Item.Kind)}}</span>{{.Sharing.Item.Name}}</h2>
+{{if eq .Sharing.Item.Kind "folder"}}<p class="note">{{template "icon" "info"}}<span>Perubahan berlaku pada folder ini dan subfoldernya, mencakup <strong>{{.Sharing.Files}} file</strong>.</span></p>{{end}}
+<h3>Penerima langsung setelah disimpan</h3>{{if .Sharing.Selected}}<ul class="list">{{range .Sharing.Selected}}<li><span class="avatar" aria-hidden="true">{{if .ID}}{{template "icon" "user"}}{{else}}{{template "icon" "globe"}}{{end}}</span><span class="grow">{{.Name}}{{if not .Active}} (nonaktif){{end}}</span></li>{{end}}</ul>{{else}}<p class="muted">Tidak ada penerima langsung.</p>{{end}}
+{{template "inherited" .Sharing.Inherited}}
+<form method="post" action="/item/{{.Sharing.Item.ID}}/bagikan">
+<input type="hidden" name="baseline" value="{{.Sharing.Baseline}}"><input type="hidden" name="stamp" value="{{.Sharing.Stamp}}">
+{{range .Sharing.Selected}}<input type="hidden" name="recipient" value="{{.ID}}">{{end}}<div class="actions"><button class="primary">{{template "icon" "check"}}<span>Simpan perubahan</span></button></div></form></section>
+{{template "shellEnd"}}</body></html>

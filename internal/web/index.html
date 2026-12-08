@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="id">
+<head>{{template "head"}}<title>Status layanan · Berkas Kantor</title></head>
+<body class="center-page home-page">
+<main class="card auth-card">
+  <div class="brand brand-large">{{template "icon" "logo"}}<span>Berkas Kantor</span></div>
+  <h1>Status layanan</h1>
+  <p class="status {{if not .Ready}}issue{{end}}">{{if .Ready}}{{template "icon" "check"}}<span>Layanan tersedia</span>{{else}}{{template "icon" "alert"}}<span>Layanan terganggu</span>{{end}}</p>
+  <p>{{if .Ready}}Aplikasi dapat membaca database berkas kantor.{{else}}Database berkas kantor belum dapat diakses.{{end}}</p>
+  <p class="muted">Terakhir diperiksa <time datetime="{{.Checked}}">{{.Checked}}</time></p>
+  <div class="actions">
+    <a class="button primary" href="/saya">{{template "icon" "home"}}<span>Masuk ke aplikasi</span></a>
+    <a class="button ghost" href="/">{{template "icon" "refresh"}}<span>Periksa ulang</span></a>
+  </div>
+</main>
+<section class="card about-card" id="tentang" aria-labelledby="home-title">{{template "about" "home"}}</section>
+</body>
+</html>

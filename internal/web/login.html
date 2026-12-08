@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="id">
+<head>{{template "head"}}<title>Masuk · Berkas Kantor</title></head>
+<body class="center-page">
+<main class="card auth-card">
+  <div class="brand brand-large">{{template "icon" "logo"}}<span>Berkas Kantor</span></div>
+  <h1>Masuk</h1>
+  <p class="intro">Gunakan akun pegawai yang diberikan admin kantor.</p>
+  <form class="fields" method="post" action="/login">
+    {{if .Error}}<p class="alert" role="alert">{{template "icon" "alert"}}<span>{{.Error}}</span></p>{{end}}
+    <div class="field">
+      <input id="login-username" name="username" value="{{.Username}}" placeholder="Contoh: budi.santoso" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      <label for="login-username">Nama pengguna</label>
+    </div>
+    <div class="field">
+      <input type="password" id="login-password" name="password" placeholder="Kata sandi akun Anda" autocomplete="current-password" required>
+      <label for="login-password">Kata sandi</label>
+    </div>
+    <button class="primary wide">{{template "icon" "lock"}}<span>Masuk</span></button>
+  </form>
+</main>
+<a class="help-fab" href="/#tentang" data-dialog="about-dialog" title="Tentang Berkas Kantor" aria-label="Tentang Berkas Kantor">{{template "icon" "info"}}</a>
+<dialog class="page-modal" id="about-dialog" aria-labelledby="login-title">
+  <button type="button" class="icon-button modal-close" data-close title="Tutup (Esc)" aria-label="Tutup">{{template "icon" "x"}}</button>
+  <div class="modal-body">{{template "about" "login"}}</div>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id">
+<head>{{template "head"}}<title>Akun pegawai · Berkas Kantor</title></head>
+<body>{{template "shellStart" .}}
+<div class="page-head"><h1>Akun pegawai</h1><p class="intro">Buat akun baru, reset kata sandi pegawai yang lupa, atau nonaktifkan akun pegawai yang sudah tidak bekerja.</p></div>
+{{if .ResetID}}{{range .Employees}}{{if eq .ID $.ResetID}}<p class="success" role="status">{{template "icon" "check"}}<span>Kata sandi <strong>{{.Name}}</strong> ({{.Username}}) direset ke <code>{{$.DefaultPassword}}</code>. Pegawai wajib menggantinya saat login berikutnya.</span></p>{{end}}{{end}}{{end}}
+<div class="split">
+  <section class="card" aria-labelledby="create">
+    <h2 id="create">{{template "icon" "user-plus"}}Buat akun</h2>
+    <form class="fields" method="post" action="/admin/akun">
+      {{if .Error}}<p class="alert" role="alert">{{template "icon" "alert"}}<span>{{.Error}}</span></p>{{end}}
+      <div class="field">
+        <input id="employee-name" name="name" value="{{.Name}}" maxlength="120" placeholder="Contoh: Budi Santoso" autocomplete="off" required>
+        <label for="employee-name">Nama pegawai</label>
+      </div>
+      <div class="field">
+        <input id="employee-username" name="username" value="{{.Username}}" maxlength="64" placeholder="Contoh: budi.santoso" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="username-help" required>
+        <label for="employee-username">Nama pengguna</label>
+      </div>
+      <small class="help" id="username-help">Huruf A–Z, angka, titik, garis bawah, atau tanda hubung.</small>
+      <div class="field">
+        <input id="employee-password" name="password" placeholder="Kosongkan untuk memakai {{.DefaultPassword}}" autocomplete="off" spellcheck="false" aria-describedby="password-help">
+        <label for="employee-password">Kata sandi awal (opsional)</label>
+      </div>
+      <small class="help" id="password-help">Kosong berarti <code>{{.DefaultPassword}}</code>. Minimal 8 karakter. Pegawai wajib menggantinya dengan kata sandi pribadi saat pertama login.</small>
+      <button class="primary">{{template "icon" "user-plus"}}<span>Buat akun</span></button>
+    </form>
+  </section>
+  <section class="card" aria-labelledby="employees">
+    <h2 id="employees">{{template "icon" "users"}}Daftar pegawai</h2>
+    {{if .Employees}}<ul class="list">{{range .Employees}}
+    <li><span class="avatar" aria-hidden="true">{{template "icon" "user"}}</span>
+      <span class="grow"><strong>{{.Name}}</strong><small>{{.Username}} · {{if .Active}}<span class="badge ok">Aktif</span>{{else}}<span class="badge">Nonaktif</span>{{end}}{{if .MustChange}} <span class="badge warn">Belum ganti sandi</span>{{end}}</small></span>
+      {{if .Active}}<span class="row-buttons">
+        <details class="popover">
+          <summary class="button ghost small" aria-label="Reset kata sandi {{.Username}}">{{template "icon" "refresh"}}<span>Reset sandi</span></summary>
+          <form class="popover-body" method="post" action="/admin/akun/{{.ID}}/reset">
+            <p>Kata sandi <strong>{{.Name}}</strong> akan diganti menjadi <code>{{$.DefaultPassword}}</code> dan semua sesinya keluar. Pegawai wajib membuat sandi baru saat login.</p>
+            <button class="primary">{{template "icon" "refresh"}}<span>Ya, reset sandi</span></button>
+          </form>
+        </details>
+        <form method="post" action="/admin/akun/{{.ID}}/nonaktif"><button class="ghost danger small" aria-label="Nonaktifkan akun {{.Username}}">{{template "icon" "user-off"}}<span>Nonaktifkan</span></button></form>
+      </span>{{end}}
+    </li>{{end}}</ul>{{else}}<div class="empty small">{{template "icon" "users"}}<p>Belum ada akun pegawai.</p></div>{{end}}
+  </section>
+</div>
+{{template "shellEnd"}}
+</body>
+</html>

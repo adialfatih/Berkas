@@ -1,0 +1,44 @@
+{{define "about"}}<div class="about">
+  <header class="about-head">
+    <span class="avatar big" aria-hidden="true">{{template "icon" "info"}}</span>
+    <div><h2 id="{{.}}-title" tabindex="-1">Tentang Berkas Kantor</h2>
+    <p class="intro">Tempat menyimpan dan berbagi file kerja di <strong>server milik kantor sendiri</strong>, khusus untuk pegawai di jaringan kantor.</p></div>
+  </header>
+
+  <section class="about-block">
+    <h3>{{template "icon" "drive"}}Apa itu Berkas Kantor?</h3>
+    <p>Berkas Kantor seperti "Google Drive" milik kantor kita sendiri. Setiap pegawai punya folder <strong>File Saya</strong> untuk menyimpan dokumen kerja, dan bisa membagikannya ke rekan tertentu atau ke seluruh kantor. Semua file tersimpan di komputer server yang ada di kantor, bukan di internet.</p>
+  </section>
+
+  <section class="about-block">
+    <h3>{{template "icon" "lock"}}Kenapa file kerja tidak disimpan di Google Drive, Dropbox, atau WhatsApp?</h3>
+    <p>Layanan seperti itu menyimpan file di server perusahaan lain, sering kali di luar negeri. Begitu file kantor diunggah ke sana, <strong>kantor tidak lagi memegang kendali</strong> atas file tersebut.</p>
+    <ul class="about-points">
+      <li>{{template "icon" "user"}}<span><strong>Akun pribadi bisa dibobol.</strong> Kata sandi email atau Drive yang bocor membuat semua file kantor di dalamnya ikut terbuka.</span></li>
+      <li>{{template "icon" "share"}}<span><strong>Tautan bisa tersebar.</strong> Link "siapa saja yang punya tautan" mudah diteruskan ke orang yang tidak berhak, dan kita tidak tahu siapa yang membukanya.</span></li>
+      <li>{{template "icon" "logout"}}<span><strong>File ikut pergi.</strong> Saat pegawai pindah atau berhenti, file kantor di akun pribadinya tetap ada di sana dan sulit ditarik kembali.</span></li>
+      <li>{{template "icon" "alert"}}<span><strong>Ada aturan hukumnya.</strong> Data pribadi pelanggan dan pegawai (KTP, alamat, gaji, kontrak) wajib dijaga sesuai UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi. Kebocoran bisa merugikan orang lain dan kantor.</span></li>
+    </ul>
+  </section>
+
+  <section class="about-block">
+    <h3>{{template "icon" "check"}}Keuntungan memakai Berkas Kantor</h3>
+    <ul class="about-points">
+      <li>{{template "icon" "home"}}<span><strong>File tetap di kantor.</strong> Hanya bisa dibuka dari jaringan kantor dan hanya oleh akun pegawai yang aktif.</span></li>
+      <li>{{template "icon" "users"}}<span><strong>Berbagi dengan jelas.</strong> Pilih rekan yang boleh membuka, atau bagikan ke Publik Kantor. Di <em>Detail akses</em> terlihat siapa saja yang punya akses dan siapa yang sudah melihat atau mengunduh.</span></li>
+      <li>{{template "icon" "upload"}}<span><strong>Cepat dan tanpa kuota internet.</strong> Transfer berjalan di jaringan lokal, tetap bisa dipakai walau internet kantor sedang putus.</span></li>
+      <li>{{template "icon" "user-off"}}<span><strong>Rapi saat ada pergantian pegawai.</strong> File kerja tetap tersimpan di kantor walau akun pegawai dinonaktifkan.</span></li>
+    </ul>
+  </section>
+
+  <section class="about-block">
+    <h3>{{template "icon" "users"}}Peran kita bersama</h3>
+    <ol class="about-steps">
+      <li>Simpan dan bagikan file kerja <strong>lewat Berkas Kantor</strong>, bukan lewat Drive, Dropbox, WhatsApp, atau email pribadi.</li>
+      <li><strong>Jangan berikan kata sandi</strong> Anda kepada siapa pun, termasuk rekan kerja. Keluar (logout) bila memakai PC bersama.</li>
+      <li><strong>Bagikan seperlunya.</strong> Pilih rekan tertentu untuk dokumen rahasia; gunakan Publik Kantor hanya untuk file yang memang boleh dibaca semua pegawai.</li>
+      <li><strong>Hapus file yang sudah tidak dipakai.</strong> Setiap akun mendapat {{size quota}}; admin dapat merapikan file yang lama tidak digunakan.</li>
+    </ol>
+    <p class="muted small-note">{{template "icon" "info"}}<span>Admin dapat melihat nama, ukuran, dan aktivitas file untuk menjaga penyimpanan kantor, tetapi tidak dapat membuka isi file pribadi Anda. Butuh bantuan atau lupa kata sandi? Hubungi admin kantor.</span></p>
+  </section>
+</div>{{end}}

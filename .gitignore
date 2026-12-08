@@ -1,0 +1,20 @@
+# Hasil build
+/deploy/build/
+/filesharing
+
+# Khusus server Anda: berisi sertifikat penerbit kantor (buat dengan deploy/buat-bat-sertifikat.sh)
+/deploy/windows/pasang-sertifikat.bat
+
+# Data dan rahasia — jangan pernah di-commit
+*.db
+*.db-*
+*.pem
+*.key
+*.crt
+/data/
+/storage/
+
+# Catatan internal kantor (rencana, peta jaringan, checklist kerja)
+/AGENTS.md
+/PRD.md
+/pratinjau.html

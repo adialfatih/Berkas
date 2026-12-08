@@ -1,0 +1,29 @@
+<!doctype html><html lang="id"><head>{{template "head"}}<title>{{.Title}} · Berkas Kantor</title></head>
+<body>{{template "shellStart" .}}
+<div class="page-head"><h1>{{.Title}}</h1>
+<p class="intro">{{if eq .Scope "dibagikan"}}File dan folder yang dibagikan pegawai lain kepada Anda.{{else if eq .Scope "publik"}}Item yang dibagikan ke semua pegawai kantor.{{else}}Cari di semua item yang boleh Anda buka.{{end}}</p></div>
+<form class="search-bar" action="{{.Action}}" method="get" role="search">
+  <div class="field field-icon">{{template "icon" "search"}}
+    <input type="search" id="library-search" name="q" value="{{.Term}}" placeholder="Ketik sebagian nama, contoh: anggaran">
+    <label for="library-search">Nama file atau folder</label>
+  </div>
+  {{if eq .Scope "saya"}}<input type="hidden" name="scope" value="saya">{{end}}
+  <button class="primary">{{template "icon" "search"}}<span>Cari</span></button>
+</form>
+{{if .Searched}}{{if .Results}}{{template "sharedItems" .Results}}{{else}}<div class="empty">{{template "icon" "search"}}<p><strong>Tidak ada item yang ditemukan.</strong><br>Coba kata lain atau periksa ejaan.</p></div>{{end}}
+{{else}}<div class="empty">{{template "icon" "search"}}<p>Masukkan nama file atau folder untuk mulai mencari.</p></div>{{end}}
+{{template "shellEnd"}}</body></html>
+
+{{define "sharedItems"}}<section class="file-table" aria-label="Daftar item">
+<div class="table-head shared" aria-hidden="true"><span>Nama</span><span>Pemilik</span><span>Jenis</span><span></span></div>
+<ul class="rows">{{range .}}<li class="row shared">
+  <span class="name"><span class="type-icon {{fileIcon .Name .Kind}}">{{template "icon" (fileIcon .Name .Kind)}}</span>
+  {{if eq .Kind "folder"}}<a href="/item/{{.ID}}/akses">{{.Name}}</a>{{else}}<a href="/file/{{.ID}}" download{{if previewable .Name .Kind}} data-preview="/file/{{.ID}}/lihat" data-name="{{.Name}}"{{end}}>{{.Name}}</a>{{end}}</span>
+  <span class="owner">{{template "icon" "user"}}<span>{{.Owner}}</span></span>
+  <span class="type">{{fileLabel .Name .Kind}}</span>
+  <span class="row-actions">
+    {{if previewable .Name .Kind}}<a class="icon-button" href="/file/{{.ID}}" download data-preview="/file/{{.ID}}/lihat" data-name="{{.Name}}" title="Lihat gambar" aria-label="Lihat {{.Name}}">{{template "icon" "eye"}}</a>{{end}}
+    {{if eq .Kind "file"}}<a class="icon-button" href="/file/{{.ID}}" download title="Unduh" aria-label="Unduh {{.Name}}">{{template "icon" "download"}}</a>{{end}}
+    <a class="icon-button" href="/item/{{.ID}}/akses" data-modal title="Detail akses" aria-label="Detail akses {{.Name}}">{{template "icon" "info"}}</a>
+  </span>
+</li>{{end}}</ul></section>{{end}}

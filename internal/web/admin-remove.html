@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="id"><head>{{template "head"}}<title>Hapus file pegawai · Berkas Kantor</title></head>
+<body>{{template "shellStart" .}}
+{{with .Monitor}}
+{{template "back" .Back}}
+<section class="card confirm-box" aria-labelledby="remove-title">
+  <span class="confirm-icon" aria-hidden="true">{{template "icon" "trash"}}</span>
+  {{if .Confirm}}
+  <h1 id="remove-title">Hapus {{len .Confirm}} file?</h1>
+  <ul class="confirm-list">{{range .Confirm}}<li><span class="type-icon {{fileIcon .Name "file"}}">{{template "icon" (fileIcon .Name "file")}}</span><strong>{{.Name}}</strong><small>{{.Actor}} · {{size .Size}}</small></li>{{end}}</ul>
+  <p>File dihapus permanen dari penyimpanan dan tidak dapat dikembalikan. Pemilik akan melihat catatan penghapusan ini.</p>
+  <form method="post" action="/admin/file/hapus">{{range .Confirm}}<input type="hidden" name="id" value="{{.ID}}">{{end}}
+    <input type="hidden" name="kembali" value="{{.Back}}">
+    <div class="actions"><a class="button ghost" href="{{.Back}}">Batal</a>
+    <button class="delete">{{template "icon" "trash"}}<span>Hapus permanen</span></button></div></form>
+  {{else}}
+  <h1 id="remove-title">Tidak ada file dipilih</h1>
+  <p>Centang file yang ingin dihapus terlebih dahulu, atau file sudah dihapus.</p>
+  <div class="actions"><a class="button ghost" href="{{.Back}}">Tutup</a></div>
+  {{end}}
+</section>
+{{end}}
+{{template "shellEnd"}}</body></html>

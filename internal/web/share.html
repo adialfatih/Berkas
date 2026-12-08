@@ -1,0 +1,18 @@
+<!doctype html><html lang="id"><head>{{template "head"}}<title>Bagikan · {{.Sharing.Item.Name}}</title></head>
+<body>{{template "shellStart" .}}
+{{template "back" (printf "/item/%d/akses" .Sharing.Item.ID)}}
+<div class="page-head"><h1>Bagikan {{.Sharing.Item.Name}}</h1><p class="intro">Pilih siapa saja yang boleh melihat dan mengunduh item ini.</p></div>
+<section class="card"><form method="post" action="/item/{{.Sharing.Item.ID}}/bagikan" class="fields">
+<input type="hidden" name="baseline" value="{{.Sharing.Baseline}}">
+{{if .Error}}<p class="alert" role="alert">{{template "icon" "alert"}}<span>{{.Error}}</span></p>{{end}}
+<div class="field field-icon filter-field">{{template "icon" "search"}}
+  <input type="search" id="recipient-filter" placeholder="Ketik nama pegawai untuk menyaring" autocomplete="off" data-filter="#recipient-list label">
+  <label for="recipient-filter">Cari penerima</label>
+</div>
+<fieldset class="recipients" id="recipient-list"><legend>Penerima langsung</legend>
+{{range .Sharing.Options}}<label class="check"><input type="checkbox" name="recipient" value="{{.ID}}" {{if .Selected}}checked{{end}}><span class="avatar" aria-hidden="true">{{if .ID}}{{template "icon" "user"}}{{else}}{{template "icon" "globe"}}{{end}}</span><span>{{if .ID}}{{.Name}}{{else}}Publik Kantor · Semua pegawai{{end}}{{if not .Active}} (nonaktif){{end}}</span></label>{{end}}</fieldset>
+<small class="help">Hapus centang untuk mencabut izin langsung.</small>
+{{template "inherited" .Sharing.Inherited}}
+<button class="primary">{{template "icon" "chevron-right"}}<span>Tinjau perubahan</span></button></form></section>
+{{template "shellEnd"}}</body></html>
+{{define "inherited"}}{{if .}}<p class="note">{{template "icon" "info"}}<span>Izin dari folder induk tetap berlaku untuk {{range $i,$n:=.}}{{if $i}}, {{end}}{{$n}}{{end}}.</span></p>{{end}}{{end}}

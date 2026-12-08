@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="id">
+<head>{{template "head"}}<title>{{if .Current.ID}}{{.Current.Name}} · {{end}}File Saya · Berkas Kantor</title><script src="/assets/files.js" defer></script></head>
+<body>{{template "shellStart" .}}
+<div class="explorer" id="upload-area" data-quota-left="{{left .User.UsedBytes}}" data-folder="{{.Current.ID}}" data-folder-name="{{if .Current.ID}}{{.Current.Name}}{{else}}File Saya{{end}}">
+  <nav class="crumbs" aria-label="Lokasi folder">
+    <ol>
+      <li><a href="/saya" data-drop-folder="0" data-drop-name="File Saya"{{if not .Current.ID}} aria-current="page"{{end}}>{{template "icon" "home"}}<span>File Saya</span></a></li>
+      {{range .Path}}<li>{{template "icon" "chevron-right"}}<a href="/saya?folder={{.ID}}" data-drop-folder="{{.ID}}" data-drop-name="{{.Name}}"{{if eq .ID $.Current.ID}} aria-current="page"{{end}}>{{.Name}}</a></li>{{end}}
+    </ol>
+  </nav>
+
+  <div class="toolbar">
+    <h1>{{if .Current.ID}}{{.Current.Name}}{{else}}File Saya{{end}}</h1>
+    <div class="actions" role="toolbar" aria-label="Tambah file atau folder">
+      <button type="button" class="primary" id="choose-files">{{template "icon" "upload"}}<span>Unggah file</span></button>
+      <button type="button" class="ghost" id="choose-folder">{{template "icon" "folder-upload"}}<span>Unggah folder</span></button>
+      <details class="popover">
+        <summary class="button ghost">{{template "icon" "folder-plus"}}<span>Folder baru</span></summary>
+        <form class="popover-body" method="post" action="/folder">
+          <input type="hidden" name="folder" value="{{.Current.ID}}">
+          <div class="field">
+            <input id="new-folder" name="name" placeholder="Contoh: Laporan Keuangan 2026" required autocomplete="off">
+            <label for="new-folder">Nama folder</label>
+          </div>
+          <button class="primary">{{template "icon" "check"}}<span>Buat folder</span></button>
+        </form>
+      </details>
+      {{if .Current.ID}}<a class="button ghost" href="/item/{{.Current.ID}}/bagikan" data-modal>{{template "icon" "share"}}<span>Bagikan folder</span></a>{{end}}
+    </div>
+  </div>
+
+  <input type="file" multiple id="file-picker" hidden>
+  <input type="file" webkitdirectory multiple id="folder-picker" hidden>
+  <p class="hint" id="drop-hint">{{template "icon" "cloud-drop"}}<span>Tarik file atau folder dari PC ke halaman ini untuk mengunggah. Tarik item ke folder atau ke jalur di atas untuk memindahkannya.</span></p>
+  <noscript><p class="hint">Aktifkan JavaScript untuk mengunggah dari browser.</p></noscript>
+
+  <section class="file-table" id="file-list" aria-labelledby="contents">
+    <h2 id="contents" class="visually-hidden">Isi folder</h2>
+    {{if .Files}}
+    <div class="table-head" aria-hidden="true"><span>Nama</span><span>Jenis</span><span>Ukuran</span><span></span></div>
+    <ul class="rows">{{range .Files}}
+      <li class="row" draggable="true" data-id="{{.ID}}" data-name="{{.Name}}" data-kind="{{.Kind}}"{{if eq .Kind "folder"}} data-drop-folder="{{.ID}}" data-drop-name="{{.Name}}"{{end}}>
+        <span class="name">
+          <span class="type-icon {{fileIcon .Name .Kind}}">{{template "icon" (fileIcon .Name .Kind)}}</span>
+          {{if eq .Kind "folder"}}<a href="/saya?folder={{.ID}}" draggable="false">{{.Name}}</a>{{else}}<a href="/file/{{.ID}}" download draggable="false"{{if previewable .Name .Kind}} data-preview="/file/{{.ID}}/lihat" data-name="{{.Name}}"{{end}}>{{.Name}}</a>{{end}}
+        </span>
+        <span class="type">{{fileLabel .Name .Kind}}</span>
+        <span class="size">{{if eq .Kind "file"}}{{size .Size}}{{else}}—{{end}}</span>
+        <span class="row-actions">
+          {{if previewable .Name .Kind}}<a class="icon-button" href="/file/{{.ID}}" download draggable="false" data-preview="/file/{{.ID}}/lihat" data-name="{{.Name}}" title="Lihat gambar" aria-label="Lihat {{.Name}}">{{template "icon" "eye"}}</a>{{end}}
+          {{if eq .Kind "file"}}<a class="icon-button" href="/file/{{.ID}}" download draggable="false" title="Unduh" aria-label="Unduh {{.Name}}">{{template "icon" "download"}}</a>{{end}}
+          <a class="icon-button" href="/item/{{.ID}}/bagikan" data-modal draggable="false" title="Bagikan" aria-label="Bagikan {{.Name}}">{{template "icon" "share"}}</a>
+          <a class="icon-button" href="/item/{{.ID}}/akses" data-modal draggable="false" title="Detail akses" aria-label="Detail akses {{.Name}}">{{template "icon" "info"}}</a>
+          <a class="icon-button" href="/item/{{.ID}}/atur" data-modal draggable="false" title="Atur: ganti nama, pindah" aria-label="Atur {{.Name}}">{{template "icon" "settings"}}</a>
+          <a class="icon-button danger" href="/item/{{.ID}}/hapus" data-modal draggable="false" title="Hapus" aria-label="Hapus {{.Name}}">{{template "icon" "trash"}}</a>
+        </span>
+      </li>{{end}}
+    </ul>
+    {{else}}
+    <div class="empty">{{template "icon" "cloud-drop"}}<p><strong>Folder ini masih kosong.</strong><br>Tarik file atau folder ke sini, atau klik <em>Unggah file</em>.</p></div>
+    {{end}}
+  </section>
+
+  <div class="drop-overlay" id="drop-overlay" hidden>{{template "icon" "cloud-drop"}}<p id="drop-overlay-text"></p></div>
+</div>
+
+<aside class="transfers" id="transfers" aria-labelledby="transfer-title" hidden>
+  <header><strong id="transfer-title">Unggahan</strong>
+    <button type="button" class="icon-button" id="transfer-close" title="Tutup" aria-label="Tutup panel unggahan">{{template "icon" "x"}}</button></header>
+  <ul class="queue" id="upload-results" aria-label="Hasil unggahan"></ul>
+</aside>
+<p id="upload-notice" class="toast" role="status" hidden></p>
+{{template "shellEnd"}}
+</body>
+</html>

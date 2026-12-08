@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id">
+<head>{{template "head"}}<title>{{if .User.MustChange}}Ganti kata sandi{{else}}Akun Saya{{end}} · Berkas Kantor</title></head>
+<body>{{template "shellStart" .}}
+<div class="page-head with-icon">
+  <span class="avatar big" aria-hidden="true">{{template "icon" "user"}}</span>
+  <div><h1>{{if .User.MustChange}}Ganti kata sandi{{else}}Akun Saya{{end}}</h1>
+  <p class="intro">{{.User.Name}} · {{.User.Username}}{{if eq .User.Role "admin"}} · admin{{end}}</p></div>
+</div>
+{{if .Notice}}<p class="success" role="status">{{template "icon" "check"}}<span>{{.Notice}}</span></p>{{end}}
+{{if .User.MustChange}}<p class="note">{{template "icon" "lock"}}<span>Akun Anda masih memakai kata sandi dari admin. Buat kata sandi pribadi terlebih dahulu sebelum membuka file.</span></p>{{end}}
+
+{{if not .User.MustChange}}
+<div class="split">
+  <section class="card" aria-labelledby="name-title"><h2 id="name-title">{{template "icon" "edit"}}Nama tampilan</h2>
+    <form class="fields" method="post" action="/akun/nama">
+      {{if eq .Form "nama"}}<p class="alert" role="alert">{{template "icon" "alert"}}<span>{{.Error}}</span></p>{{end}}
+      <div class="field">
+        <input id="account-name" name="name" value="{{or .Name .User.Name}}" maxlength="120" placeholder="Contoh: Budi Santoso" autocomplete="name" required>
+        <label for="account-name">Nama lengkap</label>
+      </div>
+      <small class="help">Nama ini terlihat oleh pegawai lain sebagai pemilik atau penerima file.</small>
+      <button class="primary">{{template "icon" "check"}}<span>Simpan nama</span></button>
+    </form>
+  </section>
+  <section class="card" aria-labelledby="username-title"><h2 id="username-title">{{template "icon" "user"}}Nama pengguna</h2>
+    <form class="fields" method="post" action="/akun/username">
+      {{if eq .Form "username"}}<p class="alert" role="alert">{{template "icon" "alert"}}<span>{{.Error}}</span></p>{{end}}
+      <div class="field">
+        <input id="account-username" name="username" value="{{or .Username .User.Username}}" maxlength="64" pattern="[A-Za-z0-9._\-]{1,64}" placeholder="Contoh: budi.santoso" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        <label for="account-username">Nama pengguna untuk login</label>
+      </div>
+      <div class="field">
+        <input type="password" id="username-current" name="current" placeholder="Untuk memastikan ini Anda" autocomplete="current-password" required>
+        <label for="username-current">Kata sandi saat ini</label>
+        {{template "reveal" "username-current"}}
+      </div>
+      <small class="help">Huruf A–Z, angka, titik, garis bawah, atau tanda hubung.</small>
+      <button class="primary">{{template "icon" "check"}}<span>Ganti nama pengguna</span></button>
+    </form>
+  </section>
+</div>
+{{end}}
+
+<section class="card password-card" aria-labelledby="password-title"><h2 id="password-title">{{template "icon" "lock"}}Kata sandi</h2>
+  <form class="fields" method="post" action="/akun/sandi" data-password-form>
+    {{if eq .Form "sandi"}}<p class="alert" role="alert">{{template "icon" "alert"}}<span>{{.Error}}</span></p>{{end}}
+    <div class="field">
+      <input type="password" id="password-current" name="current" placeholder="{{if .User.MustChange}}Contoh: sandi awal yang diberikan admin{{else}}Kata sandi yang dipakai sekarang{{end}}" autocomplete="current-password" required>
+      <label for="password-current">{{if .User.MustChange}}Kata sandi sementara dari admin{{else}}Kata sandi saat ini{{end}}</label>
+      {{template "reveal" "password-current"}}
+    </div>
+    <div class="field">
+      <input type="password" id="password-new" name="password" minlength="12" maxlength="72" placeholder="Minimal 12 karakter, contoh: Kopi-Pagi-Hari-27" autocomplete="new-password" required
+        data-strength data-username="{{.User.Username}}" data-default="{{.DefaultPassword}}" aria-describedby="strength-label strength-rules">
+      <label for="password-new">Kata sandi baru</label>
+      {{template "reveal" "password-new"}}
+    </div>
+    <div class="meter" data-level="0" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <p class="meter-label" id="strength-label" aria-live="polite">Kekuatan: belum diisi</p>
+    <ul class="rules" id="strength-rules">
+      <li data-rule="length">Minimal 12 karakter</li>
+      <li data-rule="mix">Gabungan huruf besar, huruf kecil, angka, atau simbol</li>
+      <li data-rule="username">Tidak memuat nama pengguna</li>
+      <li data-rule="common">Bukan sandi awal atau kata umum (admin, password, 123456)</li>
+    </ul>
+    <div class="field">
+      <input type="password" id="password-confirm" name="confirm" maxlength="72" placeholder="Ketik ulang kata sandi baru" autocomplete="new-password" required data-confirm="#password-new">
+      <label for="password-confirm">Ulangi kata sandi baru</label>
+      {{template "reveal" "password-confirm"}}
+    </div>
+    <p class="match" id="password-match" aria-live="polite"></p>
+    <small class="help">Tips: gabungkan 3–4 kata acak yang mudah Anda ingat dengan angka atau tanda baca. Setelah diganti, perangkat lain yang masih login akan dikeluarkan.</small>
+    <button class="primary" data-submit>{{template "icon" "lock"}}<span>Simpan kata sandi baru</span></button>
+  </form>
+</section>
+{{template "shellEnd"}}
+</body>
+</html>
+{{define "reveal"}}<button type="button" class="reveal icon-button" data-reveal="{{.}}" aria-label="Tampilkan kata sandi" title="Tampilkan kata sandi" aria-pressed="false">{{template "icon" "eye"}}</button>{{end}}

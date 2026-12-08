@@ -1,0 +1,11 @@
+<!doctype html><html lang="id"><head>{{template "head"}}<title>Tinjau pemindahan · Berkas Kantor</title></head>
+<body>{{template "shellStart" .}}
+{{template "back" (printf "/item/%d/atur" .Move.Item.ID)}}
+<div class="page-head"><h1>Tinjau pemindahan</h1><p class="intro">Pemindahan ini mengubah siapa yang dapat membuka item. Periksa sebelum melanjutkan.</p></div>
+<section class="card"><h2><span class="type-icon {{fileIcon .Move.Item.Name .Move.Item.Kind}}">{{template "icon" (fileIcon .Move.Item.Name .Move.Item.Kind)}}</span>{{.Move.Item.Name}}</h2>
+<p class="with-icon">{{template "icon" "move"}}<span>Folder tujuan · {{.Move.Destination}}</span></p>
+<h3>Perubahan akses</h3><ul class="list">{{range .Move.Changes}}<li><span class="grow">{{.Name}} · {{if .Added}}Mendapat akses ke {{.Added}} item{{end}}{{if and .Added .Lost}}, {{end}}{{if .Lost}}Kehilangan akses ke {{.Lost}} item{{end}}</span></li>{{end}}</ul>
+<form method="post" action="/item/{{.Move.Item.ID}}/pindah"><input type="hidden" name="folder" value="{{.Move.Target}}">
+<input type="hidden" name="stamp" value="{{.Move.Stamp}}"><div class="actions"><button class="primary">{{template "icon" "check"}}<span>Konfirmasi pindah</span></button>
+<a class="button ghost" href="/saya?folder={{.Move.Item.Parent}}">Batal</a></div></form></section>
+{{template "shellEnd"}}</body></html>
